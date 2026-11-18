@@ -45,6 +45,11 @@ function RequestsTable({ requests }) {
                   <div className="text-sm font-semibold text-text">
                     {machineLabel(request.listing?.machine_type)} · {request.listing?.city}
                   </div>
+                  {request.status === 'accepted' && (
+                    <div className="text-xs text-success">
+                      {request.listing?.address || 'No address on file'}
+                    </div>
+                  )}
                   {request.message && (
                     <div className="text-xs text-muted line-clamp-1">{request.message}</div>
                   )}

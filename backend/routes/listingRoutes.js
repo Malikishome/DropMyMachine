@@ -5,6 +5,7 @@ const authMiddleware = require('../middleware/authMiddleware');
 const roleMiddleware = require('../middleware/roleMiddleware');
 const { validateListing } = require('../utils/listingValidation');
 const { parseListingQuery, escapeLike } = require('../utils/listingQuery');
+const { canSeeAddress, withAddressIfAllowed } = require('../utils/addressReveal');
 
 router.get('/', async (req, res) => {
     const { machineTypes, footTraffic, city } = parseListingQuery(req.query);
@@ -63,26 +64,41 @@ router.post('/', authMiddleware, roleMiddleware('location_owner'), async (req, r
     }
 });
 
+async function viewerFromRequest(req) {
+    const authHeader = req.headers.authorization;
+    if (!authHeader) {return null;}
+    const { data: { user } } = await supabase.auth.getUser(authHeader.split(' ')[1]);
+    return user;
+}
+
+async function acceptedOperatorIdsFor(listingId, viewerId) {
+    if (!viewerId) {return [];}
+    const { data } = await supabase.from('requests')
+        .select('operator_id')
+        .eq('listing_id', listingId)
+        .eq('operator_id', viewerId)
+        .eq('status', 'accepted')
+        .maybeSingle();
+    return data ? [data.operator_id] : [];
+}
+
 router.get('/:id', async (req, res) => {
     const { id } = req.params;
     try {
         const { data, error } = await supabase.from('listings')
-            .select('id, user_id, machine_type, location_type, city, description, foot_traffic, status, created_at')
+            .select('id, user_id, machine_type, location_type, city, address, description, foot_traffic, status, created_at')
             .eq('id', id)
             .single();
         if (error) {return res.status(404).json({ message: 'Listing not found' });}
 
-        const authHeader = req.headers.authorization;
-        if (authHeader) {
-            const token = authHeader.split(' ')[1];
-            const { data: { user } } = await supabase.auth.getUser(token);
-            if (user && user.id === data.user_id) {
-                const { data: ownerView } = await supabase.from('listings').select('address').eq('id', id).single();
-                data.address = ownerView?.address ?? null;
-            }
-        }
+        const viewer = await viewerFromRequest(req);
+        const allowed = canSeeAddress({
+            viewerId: viewer?.id,
+            ownerId: data.user_id,
+            acceptedOperatorIds: await acceptedOperatorIdsFor(id, viewer?.id),
+        });
 
-        res.json({ listing: data });
+        res.json({ listing: withAddressIfAllowed(data, allowed) });
     } catch (error) {
         console.error('Error fetching listing:', error);
         res.status(500).json({ message: 'Internal server error' });

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { AuthContext } from './authContext.js';
 
 function readStoredSession() {
@@ -19,10 +19,10 @@ export function AuthProvider({ children }) {
     setSession(newSession);
   };
 
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem('session');
     setSession(null);
-  };
+  }, []);
 
   const value = {
     session,

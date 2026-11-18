@@ -4,11 +4,12 @@ const supabase = require('../config/db');
 const authMiddleware = require('../middleware/authMiddleware');
 const roleMiddleware = require('../middleware/roleMiddleware');
 const { validateRequest, validateRequestDecision, isUuid } = require('../utils/requestValidation');
+const { withAddressIfAllowed } = require('../utils/addressReveal');
 
 const UNIQUE_VIOLATION = '23505';
 const REQUEST_FIELDS = 'id, listing_id, message, status, created_at';
-// Never include address here: it is revealed only after accept (build-plan item 13c).
-const LISTING_SUMMARY = 'listings(machine_type, city, status)';
+// address is selected for operators only and stripped by shapeRequest unless the request is accepted.
+const LISTING_SUMMARY = 'listings(machine_type, city, status, address)';
 const OPERATOR_SUMMARY = 'profiles(full_name, trust_level)';
 
 router.use(authMiddleware);
@@ -31,7 +32,8 @@ function requestsQueryFor(user) {
 
 function shapeRequest({ listings, profiles, ...request }) {
     const { user_id: _ownerId, ...listing } = listings;
-    return profiles ? { ...request, listing, operator: profiles } : { ...request, listing };
+    if (profiles) {return { ...request, listing, operator: profiles };}
+    return { ...request, listing: withAddressIfAllowed(listing, request.status === 'accepted') };
 }
 
 router.get('/', async (req, res) => {

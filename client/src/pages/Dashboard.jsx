@@ -26,16 +26,24 @@ const HOST_NAV = [
 function Dashboard() {
   const { session, logout } = useAuth();
   const navigate = useNavigate();
+  // An expired or revoked token can never recover on retry, so end the session;
+  // ProtectedRoute then sends the user back to /login.
+  const authFetch = useCallback(async (url, options = {}) => {
+    const res = await fetch(url, {
+      ...options,
+      headers: { ...options.headers, Authorization: `Bearer ${session?.access_token}` },
+    });
+    if (res.status === 401) logout();
+    return res;
+  }, [session, logout]);
+
   const [profile, setProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileError, setProfileError] = useState(null);
 
   const fetchProfile = useCallback(async (signal) => {
     try {
-      const res = await fetch(`${API_URL}/api/profile/me`, {
-        headers: { Authorization: `Bearer ${session?.access_token}` },
-        signal,
-      });
+      const res = await authFetch(`${API_URL}/api/profile/me`, { signal });
       const data = await res.json();
       if (signal?.aborted) return;
       if (!res.ok) {
@@ -50,7 +58,7 @@ function Dashboard() {
     } finally {
       if (!signal?.aborted) setProfileLoading(false);
     }
-  }, [session]);
+  }, [authFetch]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -72,10 +80,7 @@ function Dashboard() {
 
   const fetchMyListings = useCallback(async (signal) => {
     try {
-      const res = await fetch(`${API_URL}/api/listings/mine`, {
-        headers: { Authorization: `Bearer ${session?.access_token}` },
-        signal,
-      });
+      const res = await authFetch(`${API_URL}/api/listings/mine`, { signal });
       const data = await res.json();
       if (signal?.aborted) return;
       if (!res.ok) {
@@ -90,7 +95,7 @@ function Dashboard() {
     } finally {
       if (!signal?.aborted) setMyListingsLoading(false);
     }
-  }, [session]);
+  }, [authFetch]);
 
   useEffect(() => {
     if (!profile || profile.role === 'operator') return undefined;
@@ -110,12 +115,9 @@ function Dashboard() {
   const saveListing = async (method, path, payload) => {
     let res;
     try {
-      res = await fetch(`${API_URL}/api/listings${path}`, {
+      res = await authFetch(`${API_URL}/api/listings${path}`, {
         method,
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session?.access_token}`,
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
     } catch (err) {
@@ -141,10 +143,7 @@ function Dashboard() {
 
   const fetchMyRequests = useCallback(async (signal) => {
     try {
-      const res = await fetch(`${API_URL}/api/requests`, {
-        headers: { Authorization: `Bearer ${session?.access_token}` },
-        signal,
-      });
+      const res = await authFetch(`${API_URL}/api/requests`, { signal });
       const data = await res.json();
       if (signal?.aborted) return;
       if (!res.ok) {
@@ -159,7 +158,7 @@ function Dashboard() {
     } finally {
       if (!signal?.aborted) setMyRequestsLoading(false);
     }
-  }, [session]);
+  }, [authFetch]);
 
   useEffect(() => {
     if (!profile) return undefined;
@@ -179,12 +178,9 @@ function Dashboard() {
   const handleSubmitRequest = async ({ message }) => {
     let res;
     try {
-      res = await fetch(`${API_URL}/api/requests`, {
+      res = await authFetch(`${API_URL}/api/requests`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session?.access_token}`,
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ listing_id: requestingListing.id, message }),
       });
     } catch (err) {
@@ -205,12 +201,9 @@ function Dashboard() {
   const handleRespondToRequest = async (id, status) => {
     let res;
     try {
-      res = await fetch(`${API_URL}/api/requests/${id}`, {
+      res = await authFetch(`${API_URL}/api/requests/${id}`, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session?.access_token}`,
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),
       });
     } catch (err) {
