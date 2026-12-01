@@ -5,3 +5,4 @@ AGENTS.md
 blueprint/
 prototypes/
 .playwright-mcp/
+node_modules/

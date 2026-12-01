@@ -36,3 +36,34 @@ Operators browse, filter, and send placement requests. No cold calling.
 ### Installation
 
 Clone the repository
+
+```bash
+git clone <repository-url>
+cd DropMyMachine
+```
+
+Install each package from inside its own folder. There is no root-level install.
+
+```bash
+cd backend && npm install
+cd ../client && npm install
+```
+
+Create `backend/.env` with `SUPABASE_URL` and `SUPABASE_ANON_KEY` from your Supabase project. `PORT` is optional and defaults to 3000. The client reads an optional `VITE_API_URL` and falls back to `http://localhost:3000`.
+
+### Running
+
+```bash
+cd backend && npm run dev     # API with nodemon reload, http://localhost:3000
+cd client && npm run dev      # Vite, http://localhost:5173
+```
+
+Use `npm start` in `backend/` to run without reload.
+
+### Tests and build
+
+```bash
+cd backend && npm test
+cd client && npm test
+cd client && npm run build
+```
