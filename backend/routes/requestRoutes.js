@@ -5,6 +5,7 @@ const authMiddleware = require('../middleware/authMiddleware');
 const roleMiddleware = require('../middleware/roleMiddleware');
 const { validateRequest, validateRequestDecision, isUuid } = require('../utils/requestValidation');
 const { withAddressIfAllowed } = require('../utils/addressReveal');
+const { notifyRequestAccepted } = require('../utils/notifyRequestAccepted');
 
 const UNIQUE_VIOLATION = '23505';
 const REQUEST_FIELDS = 'id, listing_id, message, status, created_at';
@@ -119,7 +120,7 @@ router.put('/:id', roleMiddleware('location_owner'), async (req, res) => {
     }
     try {
         const { data: existing, error: loadError } = await supabase.from('requests')
-            .select(`${REQUEST_FIELDS}, listings!inner(status, user_id)`)
+            .select(`${REQUEST_FIELDS}, operator_id, listings!inner(status, user_id, machine_type, city)`)
             .eq('id', req.params.id)
             .eq('listings.user_id', req.user.id)
             .maybeSingle();
@@ -143,6 +144,7 @@ router.put('/:id', roleMiddleware('location_owner'), async (req, res) => {
                 console.error('Error filling listing:', fillError);
                 return res.status(500).json({ message: 'Internal server error' });
             }
+            await notifyRequestAccepted(supabase, { operatorId: existing.operator_id, listing: existing.listings });
         }
         res.json({ request });
     } catch (error) {

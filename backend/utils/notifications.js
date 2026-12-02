@@ -27,4 +27,26 @@ function buildNotification({ userId, type, title, body, link } = {}) {
   };
 }
 
-module.exports = { NOTIFICATION_TYPES, buildNotification };
+const MACHINE_LABELS = {
+  vending: 'vending machine',
+  atm: 'ATM',
+  arcade: 'arcade machine',
+  ice: 'ice machine',
+};
+
+// Reads only machine_type and city: the address must never reach notification text.
+function buildAcceptedNotification({ operatorId, listing } = {}) {
+  const machineType = String(listing?.machine_type ?? '').trim();
+  const city = String(listing?.city ?? '').trim();
+  const machine = MACHINE_LABELS[machineType] ?? machineType;
+  const where = city ? ` in ${city}` : '';
+  return buildNotification({
+    userId: operatorId,
+    type: 'request_accepted',
+    title: 'Request accepted',
+    body: `Your request for the ${machine} listing${where} was accepted.`,
+    link: '/dashboard',
+  });
+}
+
+module.exports = { NOTIFICATION_TYPES, buildNotification, buildAcceptedNotification };
