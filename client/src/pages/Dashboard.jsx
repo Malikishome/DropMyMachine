@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth.js';
 import DashboardLayout from '../components/DashboardLayout.jsx';
+import NotificationBell from '../components/NotificationBell.jsx';
 import SendRequestModal from '../components/SendRequestModal.jsx';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
@@ -254,6 +255,7 @@ function Dashboard() {
       navItems={isOperator ? OPERATOR_NAV : HOST_NAV}
       planLabel={isOperator ? '— of 5 request slots free' : hostPlanLabel}
       onLogout={handleLogout}
+      headerActions={<NotificationBell authFetch={authFetch} />}
     >
       <Outlet
         context={{

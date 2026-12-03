@@ -29,7 +29,7 @@ function NavItem({ label, to }) {
   );
 }
 
-function DashboardLayout({ navItems, planLabel, onLogout, children }) {
+function DashboardLayout({ navItems, planLabel, onLogout, headerActions, children }) {
   return (
     <div className="min-h-screen bg-bg flex">
       <aside className="w-60 shrink-0 border-r border-border bg-surface flex flex-col">
@@ -79,7 +79,12 @@ function DashboardLayout({ navItems, planLabel, onLogout, children }) {
         </div>
       </aside>
 
-      <main className="flex-1 p-8 overflow-auto">{children}</main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="relative flex h-14 shrink-0 items-center justify-end gap-3 border-b border-border px-6">
+          {headerActions}
+        </header>
+        <main className="flex-1 p-8 overflow-auto">{children}</main>
+      </div>
     </div>
   );
 }

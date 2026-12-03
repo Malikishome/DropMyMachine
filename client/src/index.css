@@ -28,9 +28,42 @@
   --color-input-border: #232d3a;
   --color-input-border-focus: #3b82f6;
 
+  --color-tile-success-bg: rgba(47, 191, 107, 0.16);
+  --color-tile-success-ink: #5fd78e;
+  --color-tile-info-bg: rgba(59, 130, 246, 0.18);
+  --color-tile-info-ink: #6ea8ff;
+  --color-tile-warn-bg: rgba(254, 220, 61, 0.14);
+  --color-tile-warn-ink: #f0b84a;
+  --color-tile-neutral-bg: rgba(255, 255, 255, 0.06);
+  --color-tile-neutral-ink: #93a1b3;
+  --color-pill-new-bg: rgba(59, 130, 246, 0.18);
+  --color-pill-new-ink: #6ea8ff;
+  --color-badge-bg: #3a1c1f;
+  --color-badge-ink: #f27a7a;
+
   --radius-card: 12px;
   --radius-control: 8px;
+  --radius-tile: 10px;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-pop: 0 18px 40px rgba(0, 0, 0, 0.55);
+
+  --animate-bell-shake: bell-shake 0.8s ease-in-out 1;
+}
+
+@keyframes bell-shake {
+  0%, 100% { transform: rotate(0); }
+  12% { transform: rotate(14deg); }
+  28% { transform: rotate(-12deg); }
+  44% { transform: rotate(9deg); }
+  60% { transform: rotate(-6deg); }
+  76% { transform: rotate(3deg); }
+  90% { transform: rotate(-1.5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bell-shake {
+    animation: none;
+  }
 }
 
 /* View Transition hook for ListingCards' click-to-expand photo. The name is
