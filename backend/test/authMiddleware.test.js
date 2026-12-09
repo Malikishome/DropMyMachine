@@ -84,7 +84,7 @@ test('authMiddleware returns 500 when the profile lookup fails for another reaso
 
 test('authMiddleware returns 401 for an invalid token', async () => {
   const authMiddleware = loadWithSupabase({
-    getUser: async () => ({ data: { user: null }, error: { message: 'bad' } }),
+    getUser: async () => ({ data: { user: null }, error: { status: 401, message: 'bad' } }),
     profile: { data: { role: 'operator' }, error: null },
   });
   const res = mockRes();
@@ -107,3 +107,48 @@ test('authMiddleware returns 401 when the authorization header is missing', asyn
   assert.equal(res.statusCode, 401);
   assert.equal(res.body.message, 'Authorization header missing');
 });
+
+function authError(name, status) {
+  return async () => ({ data: { user: null }, error: { name, status, message: name } });
+}
+
+test('authMiddleware returns 401 for a session-missing error', async () => {
+  const authMiddleware = loadWithSupabase({
+    getUser: authError('AuthSessionMissingError', 400),
+    profile: { data: { role: 'operator' }, error: null },
+  });
+  const res = mockRes();
+
+  await authMiddleware({ headers: { authorization: 'Bearer tok' } }, res, () => {});
+
+  assert.equal(res.statusCode, 401);
+  assert.equal(res.body.message, 'Invalid token');
+});
+
+const outages = [
+  ['a rate limit', 'AuthApiError', 429],
+  ['a network failure', 'AuthRetryableFetchError', 0],
+  ['an Auth server error', 'AuthApiError', 500],
+  ['an error with no status', 'AuthUnknownError', undefined],
+];
+
+for (const [label, name, status] of outages) {
+  test(`authMiddleware returns 503 for ${label}`, async (t) => {
+    const logged = t.mock.method(console, 'error', () => {});
+    const authMiddleware = loadWithSupabase({
+      getUser: authError(name, status),
+      profile: { data: { role: 'operator' }, error: null },
+    });
+    const req = { headers: { authorization: 'Bearer tok' } };
+    const res = mockRes();
+    let called = false;
+
+    await authMiddleware(req, res, () => { called = true; });
+
+    assert.equal(res.statusCode, 503);
+    assert.equal(res.body.message, 'Authentication service unavailable. Please try again.');
+    assert.equal(called, false);
+    assert.equal(req.user, undefined);
+    assert.equal(logged.mock.callCount(), 1);
+  });
+}

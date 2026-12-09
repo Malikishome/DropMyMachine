@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const supabase = require('../config/db');
+const createAuthClient = require('../config/authClient');
 
 const VALID_ROLES = ['operator', 'location_owner'];
 
@@ -9,7 +10,7 @@ router.post('/login', async (req, res) => {
   const { email, password } = req.body;
 
   try {
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await createAuthClient().auth.signInWithPassword({
       email,
       password,
     });
@@ -37,7 +38,7 @@ router.post('/signup', async (req, res) => {
   }
 
   try {
-    const { data, error } = await supabase.auth.signUp({
+    const { data, error } = await createAuthClient().auth.signUp({
       email,
       password,
     })

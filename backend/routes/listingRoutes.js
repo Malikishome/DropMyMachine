@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const supabase = require('../config/db');
 const authMiddleware = require('../middleware/authMiddleware');
+const { bearerToken } = require('../utils/bearerToken');
 const roleMiddleware = require('../middleware/roleMiddleware');
 const { validateListing } = require('../utils/listingValidation');
 const { parseListingQuery, escapeLike } = require('../utils/listingQuery');
@@ -65,9 +66,9 @@ router.post('/', authMiddleware, roleMiddleware('location_owner'), async (req, r
 });
 
 async function viewerFromRequest(req) {
-    const authHeader = req.headers.authorization;
-    if (!authHeader) {return null;}
-    const { data: { user } } = await supabase.auth.getUser(authHeader.split(' ')[1]);
+    const token = bearerToken(req.headers.authorization);
+    if (!token) {return null;}
+    const { data: { user } } = await supabase.auth.getUser(token);
     return user;
 }
 
