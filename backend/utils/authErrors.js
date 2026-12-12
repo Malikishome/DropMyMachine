@@ -5,4 +5,6 @@ function isAuthRejection(error) {
   return typeof status === 'number' && status >= 400 && status < 500 && status !== 429;
 }
 
-module.exports = { isAuthRejection };
+const AUTH_UNAVAILABLE_MESSAGE = 'Authentication service unavailable. Please try again.';
+
+module.exports = { isAuthRejection, AUTH_UNAVAILABLE_MESSAGE };

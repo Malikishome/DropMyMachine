@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const supabase = require('../config/db');
 const createAuthClient = require('../config/authClient');
+const { isAuthRejection, AUTH_UNAVAILABLE_MESSAGE } = require('../utils/authErrors');
 
 const VALID_ROLES = ['operator', 'location_owner'];
 
@@ -16,7 +17,11 @@ router.post('/login', async (req, res) => {
     });
 
     if (error) {
-      return res.status(401).json({ message: 'Invalid credentials' });
+      if (isAuthRejection(error)) {
+        return res.status(401).json({ message: 'Invalid credentials' });
+      }
+      console.error(error);
+      return res.status(503).json({ message: AUTH_UNAVAILABLE_MESSAGE });
     }
 
     res.json({ user: data.user, session: data.session });

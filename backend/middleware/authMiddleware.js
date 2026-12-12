@@ -1,5 +1,5 @@
 const supabase = require('../config/db');
-const { isAuthRejection } = require('../utils/authErrors');
+const { isAuthRejection, AUTH_UNAVAILABLE_MESSAGE } = require('../utils/authErrors');
 const { bearerToken } = require('../utils/bearerToken');
 
 const authMiddleware = async (req, res, next) => {
@@ -23,7 +23,7 @@ const authMiddleware = async (req, res, next) => {
         return res.status(401).json({ message: 'Invalid token' });
       }
       console.error(error);
-      return res.status(503).json({ message: 'Authentication service unavailable. Please try again.' });
+      return res.status(503).json({ message: AUTH_UNAVAILABLE_MESSAGE });
     }
 
     const { data: profile, error: profileError } = await supabase
