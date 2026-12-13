@@ -67,3 +67,26 @@ cd backend && npm test
 cd client && npm test
 cd client && npm run build
 ```
+
+### Deployment
+
+The frontend deploys to Vercel and the backend to Railway. The repo holds the config
+for both; creating the projects and setting their variables happens on each host.
+Set up the backend first, because the client needs its public URL.
+
+| | Backend (Railway) | Frontend (Vercel) |
+|---|---|---|
+| Root directory | `backend` | `client` |
+| Install / build | default | `npm run build` (output `dist`) |
+| Start | `npm start` | static |
+| Config | `backend/railway.json` (health check on `/`) | `client/vercel.json` (routes every path to `index.html`) |
+| Variables | `SUPABASE_URL`, `SUPABASE_ANON_KEY` (Railway sets `PORT` itself) | `VITE_API_URL` |
+
+Set `VITE_API_URL` to the backend's public URL with no trailing slash. It is baked in at
+build time, so set it before the first build and redeploy after changing it.
+
+The `.env.example` file in each folder lists the variables with placeholder values.
+
+Before launch: the API currently allows requests from any origin (`cors()` in
+`backend/app.js`), and Row Level Security is still off in Supabase. Restrict both once
+the frontend URL is known.
