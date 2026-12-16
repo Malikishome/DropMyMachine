@@ -105,3 +105,21 @@ test('never returns user_id or other unknown fields in values', () => {
   assert.equal('user_id' in values, false);
   assert.equal('id' in values, false);
 });
+
+test('create ignores a client-supplied photo_url', () => {
+  const { errors, values } = validateListing({ ...validBody, photo_url: 'https://example.test/x.jpg' });
+  assert.deepEqual(errors, {});
+  assert.equal('photo_url' in values, false);
+});
+
+test('partial update rejects a body that only sets photo_url', () => {
+  const { errors, values } = validateListing({ photo_url: 'https://example.test/x.jpg' }, { partial: true });
+  assert.equal(errors.body, 'No valid fields to update');
+  assert.equal('photo_url' in values, false);
+});
+
+test('partial update drops photo_url but keeps the other fields', () => {
+  const { errors, values } = validateListing({ city: 'Tampa', photo_url: 'https://example.test/x.jpg' }, { partial: true });
+  assert.deepEqual(errors, {});
+  assert.deepEqual(values, { city: 'Tampa' });
+});

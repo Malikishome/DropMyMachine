@@ -13,7 +13,7 @@ router.get('/', async (req, res) => {
 
     try {
         let query = supabase.from('listings')
-            .select('id, user_id, machine_type, location_type, city, description, foot_traffic, status, created_at')
+            .select('id, user_id, machine_type, location_type, city, description, foot_traffic, status, photo_url, created_at')
             .neq('status', 'paused');
         if (city) {
             query = query.ilike('city', `%${escapeLike(city)}%`);
@@ -37,7 +37,7 @@ router.get('/', async (req, res) => {
 router.get('/mine', authMiddleware, async (req, res) => {
     try {
         const { data, error } = await supabase.from('listings')
-            .select('id, user_id, machine_type, location_type, city, address, description, foot_traffic, status, created_at')
+            .select('id, user_id, machine_type, location_type, city, address, description, foot_traffic, status, photo_url, created_at')
             .eq('user_id', req.user.id);
         if (error) {return res.status(400).json({ message: error.message });}
         res.json({ listings: data });
@@ -87,7 +87,7 @@ router.get('/:id', async (req, res) => {
     const { id } = req.params;
     try {
         const { data, error } = await supabase.from('listings')
-            .select('id, user_id, machine_type, location_type, city, address, description, foot_traffic, status, created_at')
+            .select('id, user_id, machine_type, location_type, city, address, description, foot_traffic, status, photo_url, created_at')
             .eq('id', id)
             .single();
         if (error) {return res.status(404).json({ message: 'Listing not found' });}
