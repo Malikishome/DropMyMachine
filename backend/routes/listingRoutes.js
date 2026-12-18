@@ -7,6 +7,9 @@ const roleMiddleware = require('../middleware/roleMiddleware');
 const { validateListing } = require('../utils/listingValidation');
 const { parseListingQuery, escapeLike } = require('../utils/listingQuery');
 const { canSeeAddress, withAddressIfAllowed } = require('../utils/addressReveal');
+const userClient = require('../config/userClient');
+const { parsePhotoUpload } = require('../utils/photoUpload');
+const { processListingPhoto, photoObjectPath } = require('../utils/photoProcessing');
 
 router.get('/', async (req, res) => {
     const { machineTypes, footTraffic, city } = parseListingQuery(req.query);
@@ -127,6 +130,72 @@ router.put('/:id', authMiddleware, roleMiddleware('location_owner'), async (req,
     }
 });
 
+const LISTING_COLUMNS = 'id, user_id, machine_type, location_type, city, address, description, foot_traffic, status, photo_url, created_at';
+const PHOTO_BUCKET = 'listing-photos';
+
+const photoStorage = (req) => userClient(bearerToken(req.headers.authorization)).storage.from(PHOTO_BUCKET);
+
+async function removePhotoObject(req) {
+    const { error } = await photoStorage(req).remove([photoObjectPath(req.user.id, req.params.id)]);
+    if (error) {throw error;}
+}
+
+async function storePhoto(req, jpeg) {
+    const storage = photoStorage(req);
+    const path = photoObjectPath(req.user.id, req.params.id);
+    const { error } = await storage.upload(path, jpeg, { contentType: 'image/jpeg', upsert: true });
+    if (error) {throw error;}
+    // The path is reused on replace, so the version query keeps caches from serving the old photo.
+    return `${storage.getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
+}
+
+router.post('/:id/photo', authMiddleware, roleMiddleware('location_owner'), parsePhotoUpload, async (req, res) => {
+    const { id } = req.params;
+    try {
+        const { data: owned, error: ownedError } = await supabase.from('listings')
+            .select('id').eq('id', id).eq('user_id', req.user.id).maybeSingle();
+        if (ownedError) {return res.status(400).json({ message: ownedError.message });}
+        if (!owned) {return res.status(404).json({ message: 'Listing not found' });}
+
+        const processed = await processListingPhoto(req.file.buffer);
+        if (!processed.ok) {return res.status(415).json({ message: processed.message });}
+
+        const photoUrl = await storePhoto(req, processed.jpeg);
+        const { data, error } = await supabase.from('listings')
+            .update({ photo_url: photoUrl })
+            .eq('id', id)
+            .eq('user_id', req.user.id)
+            .select(LISTING_COLUMNS);
+        if (error) {return res.status(400).json({ message: error.message });}
+        res.json({ listing: data[0] });
+    } catch (error) {
+        console.error('Error uploading listing photo:', error);
+        res.status(500).json({ message: 'Could not save the photo' });
+    }
+});
+
+router.delete('/:id/photo', authMiddleware, roleMiddleware('location_owner'), async (req, res) => {
+    const { id } = req.params;
+    try {
+        const { data: owned, error: ownedError } = await supabase.from('listings')
+            .select('id').eq('id', id).eq('user_id', req.user.id).maybeSingle();
+        if (ownedError) {return res.status(400).json({ message: ownedError.message });}
+        if (!owned) {return res.status(404).json({ message: 'Listing not found' });}
+
+        await removePhotoObject(req);
+        const { data, error } = await supabase.from('listings')
+            .update({ photo_url: null })
+            .eq('id', id)
+            .eq('user_id', req.user.id)
+            .select(LISTING_COLUMNS);
+        if (error) {return res.status(400).json({ message: error.message });}
+        res.json({ listing: data[0] });
+    } catch (error) {
+        console.error('Error removing listing photo:', error);
+        res.status(500).json({ message: 'Could not remove the photo' });
+    }
+});
+
 router.delete('/:id', authMiddleware, async (req, res) => {
     const { id } = req.params;
     try {
@@ -137,6 +206,9 @@ router.delete('/:id', authMiddleware, async (req, res) => {
             .select();
         if (error) {return res.status(400).json({ message: error.message });}
         if (!data || data.length === 0) {return res.status(404).json({ message: 'Listing not found' });}
+        await removePhotoObject(req).catch((storageError) => {
+            console.error('Orphaned listing photo after delete:', storageError);
+        });
         res.json({ message: 'Listing deleted successfully' });
     } catch (error) {
         console.error('Error deleting listing:', error);
