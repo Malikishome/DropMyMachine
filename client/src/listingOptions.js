@@ -3,6 +3,7 @@ export const MACHINE_TYPES = [
   { value: 'atm', label: 'ATM' },
   { value: 'arcade', label: 'Arcade' },
   { value: 'ice', label: 'Ice / Water' },
+  { value: 'other', label: 'Other' },
 ];
 
 export const LOCATION_TYPES = [
@@ -10,6 +11,9 @@ export const LOCATION_TYPES = [
   { value: 'gym', label: 'Gym' },
   { value: 'office', label: 'Office' },
   { value: 'retail', label: 'Retail' },
+  { value: 'hospital', label: 'Hospital' },
+  { value: 'school', label: 'School' },
+  { value: 'other', label: 'Other' },
 ];
 
 export const FOOT_TRAFFIC_OPTIONS = [

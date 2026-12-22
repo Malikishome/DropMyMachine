@@ -17,6 +17,7 @@ const MACHINE_TYPE_LABELS = {
   atm: 'ATM',
   arcade: 'Arcade',
   ice: 'Ice / Water',
+  other: 'Other',
 };
 
 const FOOT_TRAFFIC_LABELS = {

@@ -12,6 +12,11 @@ test('machine_type accepts a comma list and trims whitespace', () => {
   assert.deepEqual(machineTypes, ['vending', 'atm']);
 });
 
+test('machine_type keeps other', () => {
+  const { machineTypes } = parseListingQuery({ machine_type: 'other,bogus' });
+  assert.deepEqual(machineTypes, ['other']);
+});
+
 test('machine_type drops unknown values and duplicates', () => {
   const { machineTypes } = parseListingQuery({ machine_type: 'vending,bogus,vending,' });
   assert.deepEqual(machineTypes, ['vending']);

@@ -1,5 +1,5 @@
-const MACHINE_TYPES = ['vending', 'atm', 'arcade', 'ice'];
-const LOCATION_TYPES = ['hotel', 'gym', 'office', 'retail'];
+const MACHINE_TYPES = ['vending', 'atm', 'arcade', 'ice', 'other'];
+const LOCATION_TYPES = ['hotel', 'gym', 'office', 'retail', 'hospital', 'school', 'other'];
 const FOOT_TRAFFIC_LEVELS = ['low', 'medium', 'high'];
 // 'filled' is deliberately absent: only accepting a request may set it (build-plan item 13).
 const OWNER_STATUSES = ['active', 'paused'];

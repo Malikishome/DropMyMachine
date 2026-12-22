@@ -32,6 +32,7 @@ const MACHINE_LABELS = {
   atm: 'ATM',
   arcade: 'arcade machine',
   ice: 'ice machine',
+  other: 'machine',
 };
 
 // Reads only machine_type and city: the address must never reach notification text.

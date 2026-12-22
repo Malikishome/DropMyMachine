@@ -73,6 +73,7 @@ test('buildAcceptedNotification labels each machine type', () => {
     atm: 'ATM',
     arcade: 'arcade machine',
     ice: 'ice machine',
+    other: 'machine',
   };
   for (const [machine_type, label] of Object.entries(labels)) {
     const row = buildAcceptedNotification({ operatorId: USER_ID, listing: { machine_type, city: 'Orlando' } });

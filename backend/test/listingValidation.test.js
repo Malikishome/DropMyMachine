@@ -123,3 +123,12 @@ test('partial update drops photo_url but keeps the other fields', () => {
   assert.deepEqual(errors, {});
   assert.deepEqual(values, { city: 'Tampa' });
 });
+
+test('create accepts the added machine and location types', () => {
+  for (const [machine_type, location_type] of [['other', 'hospital'], ['ice', 'school'], ['vending', 'other']]) {
+    const { errors, values } = validateListing({ ...validBody, machine_type, location_type });
+    assert.deepEqual(errors, {});
+    assert.equal(values.machine_type, machine_type);
+    assert.equal(values.location_type, location_type);
+  }
+});
