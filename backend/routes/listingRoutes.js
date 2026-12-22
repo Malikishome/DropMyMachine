@@ -7,6 +7,7 @@ const roleMiddleware = require('../middleware/roleMiddleware');
 const { validateListing } = require('../utils/listingValidation');
 const { parseListingQuery, escapeLike } = require('../utils/listingQuery');
 const { canSeeAddress, withAddressIfAllowed } = require('../utils/addressReveal');
+const { guardFilledStatus } = require('../utils/listingUpdate');
 const userClient = require('../config/userClient');
 const { parsePhotoUpload } = require('../utils/photoUpload');
 const { processListingPhoto, photoObjectPath } = require('../utils/photoProcessing');
@@ -109,6 +110,12 @@ router.get('/:id', async (req, res) => {
     }
 });
 
+async function ownsListing(listingId, userId) {
+    const { data } = await supabase.from('listings')
+        .select('id').eq('id', listingId).eq('user_id', userId).maybeSingle();
+    return Boolean(data);
+}
+
 router.put('/:id', authMiddleware, roleMiddleware('location_owner'), async (req, res) => {
     const { id } = req.params;
     const { errors, values } = validateListing(req.body, { partial: true });
@@ -116,13 +123,17 @@ router.put('/:id', authMiddleware, roleMiddleware('location_owner'), async (req,
         return res.status(400).json({ message: 'Invalid listing', errors });
     }
     try {
-        const { data, error } = await supabase.from('listings')
-            .update(values)
-            .eq('id', id)
-            .eq('user_id', req.user.id)
-            .select();
+        const { data, error } = await guardFilledStatus(
+            supabase.from('listings').update(values).eq('id', id).eq('user_id', req.user.id),
+            values,
+        ).select();
         if (error) {return res.status(400).json({ message: error.message });}
-        if (!data || data.length === 0) {return res.status(404).json({ message: 'Listing not found' });}
+        if (!data || data.length === 0) {
+            if (values.status !== undefined && await ownsListing(id, req.user.id)) {
+                return res.status(409).json({ message: 'A filled listing cannot be reopened or paused' });
+            }
+            return res.status(404).json({ message: 'Listing not found' });
+        }
         res.json({ listing: data[0] });
     } catch (error) {
         console.error('Error updating listing:', error);
