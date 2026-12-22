@@ -7,10 +7,10 @@ function FloatingInput({ label, type = "text", name, value, onChange, dark = fal
                 placeholder=" "
                 value={value}
                 onChange={onChange}
-                className={`peer w-full border px-3 pt-6 pb-2 rounded-md outline-none focus:ring-2 transition-colors duration-200 ${
+                className={`peer w-full border px-3 pt-6 pb-2 rounded-md outline-none focus-visible:ring-2 transition-colors duration-200 ${
                     dark
-                        ? "border-gray-600 bg-gray-800 text-white focus:border-blue-500 focus:ring-blue-500/10"
-                        : "border-gray-400 focus:border-blue-500 focus:ring-blue-500/10"
+                        ? "border-gray-600 bg-gray-800 text-white focus:border-blue-500 focus-visible:ring-blue-500/10"
+                        : "border-gray-400 focus:border-blue-500 focus-visible:ring-blue-500/10"
                 }`} />
 
                 <label

@@ -56,7 +56,7 @@ function NotificationBell({ authFetch }) {
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={handleClick}
-        className={`relative grid h-9 w-9 place-items-center rounded-control border bg-surface focus:outline-none focus:ring-2 focus:ring-accent ${
+        className={`relative grid h-9 w-9 place-items-center rounded-control border bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
           open ? 'border-accent' : 'border-border'
         }`}
       >

@@ -97,7 +97,7 @@ function BrowseListings() {
           <select
             value={sortKey}
             onChange={(e) => setSortKey(e.target.value)}
-            className="bg-input-bg border border-border rounded-control px-2 py-1.5 text-sm text-text focus:outline-none focus:ring-2 focus:ring-accent"
+            className="bg-input-bg border border-border rounded-control px-2 py-1.5 text-sm text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             {SORT_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
@@ -116,7 +116,7 @@ function BrowseListings() {
             onChange={(e) => setSearchText(e.target.value)}
             placeholder="Search by city"
             aria-label="Search by city"
-            className="w-full bg-input-bg border border-border rounded-control px-3 py-2 text-sm text-text placeholder:text-faint focus:outline-none focus:ring-2 focus:ring-accent"
+            className="w-full bg-input-bg border border-border rounded-control px-3 py-2 text-sm text-text placeholder:text-faint focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           />
           <FilterPanel key={panelKey} onChange={handleFilterChange} showRadius={false} />
         </div>
@@ -136,7 +136,7 @@ function BrowseListings() {
               <button
                 type="button"
                 onClick={handleRetry}
-                className="bg-accent text-accent-ink rounded-control px-4 py-2 text-sm hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent"
+                className="bg-accent text-accent-ink rounded-control px-4 py-2 text-sm hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 Retry
               </button>
@@ -152,7 +152,7 @@ function BrowseListings() {
                 <button
                   type="button"
                   onClick={handleClear}
-                  className="bg-accent text-accent-ink rounded-control px-4 py-2 text-sm hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent"
+                  className="bg-accent text-accent-ink rounded-control px-4 py-2 text-sm hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   Clear filters
                 </button>

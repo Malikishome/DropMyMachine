@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PHOTO_ACCEPT, validatePhotoFile } from '../listingPhoto.js';
 
 const buttonClass =
-  'rounded-control border border-border px-3 py-1.5 text-xs font-semibold text-muted hover:text-text focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-55';
+  'rounded-control border border-border px-3 py-1.5 text-xs font-semibold text-muted hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-55';
 
 // onChange receives null (no change), { file } (upload) or { remove: true }.
 function PhotoField({ existingUrl, onChange, disabled }) {

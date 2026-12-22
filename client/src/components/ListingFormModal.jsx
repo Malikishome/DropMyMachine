@@ -8,7 +8,7 @@ import {
 } from '../listingFormValidation.js';
 
 const inputClass =
-  'w-full bg-input-bg border border-border rounded-control px-3 py-2 text-sm text-text placeholder:text-faint focus:outline-none focus:border-input-border-focus focus:ring-2 focus:ring-accent/20';
+  'w-full bg-input-bg border border-border rounded-control px-3 py-2 text-sm text-text placeholder:text-faint focus:outline-none focus:border-input-border-focus focus-visible:ring-2 focus-visible:ring-accent/20';
 
 function Field({ label, htmlFor, error, optional, children }) {
   return (
@@ -204,14 +204,14 @@ function ListingFormModal({ listing, onSubmit, onClose }) {
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="rounded-control border border-border px-4 py-2 text-sm text-muted hover:text-text focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-55"
+            className="rounded-control border border-border px-4 py-2 text-sm text-muted hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-55"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-control bg-accent px-4 py-2 text-sm font-semibold text-accent-ink hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-55"
+            className="rounded-control bg-accent px-4 py-2 text-sm font-semibold text-accent-ink hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-55"
           >
             {uploadingPhoto ? 'Uploading photo...' : saving ? 'Saving...' : isEdit ? 'Save changes' : 'Create listing'}
           </button>

@@ -7,7 +7,7 @@ function NavItem({ label, to }) {
         to={to}
         end
         className={({ isActive }) =>
-          `block rounded-control px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent ${
+          `block rounded-control px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
             isActive
               ? 'bg-accent font-semibold text-accent-ink'
               : 'text-muted hover:text-text'
@@ -49,7 +49,7 @@ function DashboardLayout({ navItems, planLabel, onLogout, headerActions, childre
           <button
             type="button"
             onClick={onLogout}
-            className="group flex w-full items-center gap-3 rounded-card border border-danger/25 bg-danger-surface px-3 py-2.5 text-left text-sm text-muted transition-colors hover:border-danger/50 focus:outline-none focus:ring-2 focus:ring-accent"
+            className="group flex w-full items-center gap-3 rounded-card border border-danger/25 bg-danger-surface px-3 py-2.5 text-left text-sm text-muted transition-colors hover:border-danger/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <span className="flex-1 group-hover:text-text">Log out</span>
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-danger-surface text-accent-ink">

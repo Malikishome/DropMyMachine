@@ -198,7 +198,7 @@ function ListingCards({
           type="button"
           disabled={!canRequest}
           onClick={onSendRequest}
-          className={`text-xs font-semibold px-3 py-1.5 rounded-control disabled:cursor-not-allowed cursor-pointer focus:outline-none focus:ring-2 focus:ring-accent ${
+          className={`text-xs font-semibold px-3 py-1.5 rounded-control disabled:cursor-not-allowed cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
             requested
               ? 'bg-success/10 text-success'
               : 'bg-accent text-accent-ink hover:bg-accent-hover disabled:opacity-55'

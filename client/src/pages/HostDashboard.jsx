@@ -73,7 +73,7 @@ function HostDashboard({
         <button
           type="button"
           onClick={() => setShowCreateForm(true)}
-          className="bg-accent text-accent-ink rounded-control px-4 py-2 text-sm font-semibold hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent"
+          className="bg-accent text-accent-ink rounded-control px-4 py-2 text-sm font-semibold hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           + New listing
         </button>
@@ -122,7 +122,7 @@ function HostDashboard({
             <button
               type="button"
               onClick={onMyListingsRetry}
-              className="bg-accent text-accent-ink rounded-control px-4 py-2 text-sm hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent"
+              className="bg-accent text-accent-ink rounded-control px-4 py-2 text-sm hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               Retry
             </button>

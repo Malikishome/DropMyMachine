@@ -50,6 +50,12 @@
   --animate-bell-shake: bell-shake 0.8s ease-in-out 1;
 }
 
+@layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
 @keyframes bell-shake {
   0%, 100% { transform: rotate(0); }
   12% { transform: rotate(14deg); }

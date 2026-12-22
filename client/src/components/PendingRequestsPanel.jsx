@@ -14,7 +14,7 @@ function RequestRow({ request, busy, error, onRespond }) {
   const { operator, listing } = request;
   const sent = formatRelativeDate(request.created_at)?.toLowerCase();
   const buttonClass =
-    'rounded-control px-4 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-55';
+    'rounded-control px-4 py-2 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-55';
 
   return (
     <li className="border-t border-pending/20 first:border-t-0 px-5 py-4">
@@ -94,7 +94,7 @@ function PendingRequestsPanel({ requests, loading, error, onRetry, onRespond }) 
         <button
           type="button"
           onClick={onRetry}
-          className="bg-accent text-accent-ink rounded-control px-4 py-2 text-sm hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent"
+          className="bg-accent text-accent-ink rounded-control px-4 py-2 text-sm hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           Retry
         </button>

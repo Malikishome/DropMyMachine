@@ -279,7 +279,7 @@ function Dashboard() {
         <p className="text-muted mb-4">{profileError}</p>
         <button
           onClick={handleRetry}
-          className="bg-accent text-accent-ink rounded-control px-4 py-2 hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent"
+          className="bg-accent text-accent-ink rounded-control px-4 py-2 hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           Retry
         </button>

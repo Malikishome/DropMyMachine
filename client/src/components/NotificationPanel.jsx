@@ -68,7 +68,7 @@ function NotificationItem({ item, now, onOpen }) {
           <button
             type="button"
             onClick={() => onOpen(item)}
-            className="mt-1.5 inline-flex gap-1 text-[13px] font-semibold leading-4 text-text hover:text-accent focus:outline-none focus:ring-2 focus:ring-accent"
+            className="mt-1.5 inline-flex gap-1 text-[13px] font-semibold leading-4 text-text hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             {actionLabel} <span aria-hidden="true">&#8594;</span>
           </button>
@@ -101,7 +101,7 @@ function PanelBody({ notifications, loaded, loading, error, onRetry, onOpenItem,
         <button
           type="button"
           onClick={onRetry}
-          className="mt-3 rounded-control bg-accent px-3 py-1.5 text-sm text-accent-ink hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent"
+          className="mt-3 rounded-control bg-accent px-3 py-1.5 text-sm text-accent-ink hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           Retry
         </button>
@@ -140,7 +140,7 @@ function NotificationPanel({ notifications, unreadCount, loaded, loading, error,
   }, []);
 
   const tabClass = (name) =>
-    `rounded-full px-2.5 py-1 text-[13px] leading-4 focus:outline-none focus:ring-2 focus:ring-accent ${
+    `rounded-full px-2.5 py-1 text-[13px] leading-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
       tab === name ? 'bg-pill-new-bg text-pill-new-ink' : 'text-muted hover:text-text'
     }`;
 
@@ -163,7 +163,7 @@ function NotificationPanel({ notifications, unreadCount, loaded, loading, error,
           <button
             type="button"
             onClick={onMarkAll}
-            className="ml-auto text-xs leading-4 text-muted hover:text-text focus:outline-none focus:ring-2 focus:ring-accent"
+            className="ml-auto text-xs leading-4 text-muted hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             Mark all as read
           </button>

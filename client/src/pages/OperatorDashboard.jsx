@@ -159,7 +159,7 @@ function OperatorDashboard({
             <button
               type="button"
               onClick={onMyRequestsRetry}
-              className="bg-accent text-accent-ink rounded-control px-4 py-2 text-sm hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent"
+              className="bg-accent text-accent-ink rounded-control px-4 py-2 text-sm hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               Retry
             </button>
@@ -183,7 +183,7 @@ function OperatorDashboard({
           {listings && listings.length > PREVIEW_COUNT && (
             <Link
               to="/dashboard/browse"
-              className="text-xs font-semibold text-accent hover:text-accent-hover focus:outline-none focus:ring-2 focus:ring-accent rounded-control"
+              className="text-xs font-semibold text-accent hover:text-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-control"
             >
               See all {listings.length}
             </Link>
@@ -204,7 +204,7 @@ function OperatorDashboard({
             <button
               type="button"
               onClick={handleListingsRetry}
-              className="bg-accent text-accent-ink rounded-control px-4 py-2 text-sm hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent"
+              className="bg-accent text-accent-ink rounded-control px-4 py-2 text-sm hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               Retry
             </button>
