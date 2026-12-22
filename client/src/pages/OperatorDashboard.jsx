@@ -5,8 +5,8 @@ import ListingCardSkeleton from '../ListingCardSkeleton.jsx';
 import { countByStatus, requestStatusBadge, requestsByListing } from '../requestStatus.js';
 import { formatRelativeDate } from '../listingCardFormat.js';
 import { MACHINE_TYPES } from '../listingOptions.js';
+import { API_URL } from '../api.js';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 const PREVIEW_COUNT = 3;
 
 function StatCard({ label, value, caption }) {

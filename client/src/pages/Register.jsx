@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import FloatingInput from '../FloatingInput';
+import { API_URL } from '../api.js';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 const REDIRECT_SECONDS = 3;
 
 const ROLES = [

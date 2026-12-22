@@ -6,8 +6,8 @@ import ListingCardSkeleton from '../ListingCardSkeleton.jsx';
 import { buildListingsQuery } from '../browseQuery.js';
 import { SORT_OPTIONS, sortListings } from '../browseSort.js';
 import { requestsByListing } from '../requestStatus.js';
+import { API_URL } from '../api.js';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 const GRID_CLASS = 'grid grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-4';
 const SEARCH_DEBOUNCE_MS = 300;
 

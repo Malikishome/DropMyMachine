@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth.js';
 import DashboardLayout from '../components/DashboardLayout.jsx';
 import NotificationBell from '../components/NotificationBell.jsx';
 import SendRequestModal from '../components/SendRequestModal.jsx';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+import { createAuthFetch, loadResource, sendRequest } from '../api.js';
 
 const OPERATOR_NAV = [
   { label: 'Dashboard', to: '/dashboard' },
@@ -27,44 +26,30 @@ const HOST_NAV = [
 function Dashboard() {
   const { session, logout } = useAuth();
   const navigate = useNavigate();
-  // An expired or revoked token can never recover on retry, so end the session;
-  // ProtectedRoute then sends the user back to /login.
-  const authFetch = useCallback(async (url, options = {}) => {
-    const res = await fetch(url, {
-      ...options,
-      headers: { ...options.headers, Authorization: `Bearer ${session?.access_token}` },
-    });
-    if (res.status === 401) logout();
-    return res;
-  }, [session, logout]);
+  const token = session?.access_token;
+  const authFetch = useMemo(
+    () => createAuthFetch({ token, onUnauthorized: logout }),
+    [token, logout],
+  );
 
   const [profile, setProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileError, setProfileError] = useState(null);
 
-  const fetchProfile = useCallback(async (signal) => {
-    try {
-      const res = await authFetch(`${API_URL}/api/profile/me`, { signal });
-      const data = await res.json();
-      if (signal?.aborted) return;
-      if (!res.ok) {
-        setProfileError(data.message || "Couldn't load your profile");
-        return;
-      }
-      setProfile(data.profile);
-    } catch (err) {
-      if (signal?.aborted) return;
-      console.error(err);
-      setProfileError("Couldn't reach the server. Please try again.");
-    } finally {
-      if (!signal?.aborted) setProfileLoading(false);
-    }
-  }, [authFetch]);
+  const fetchProfile = useCallback(
+    (signal) =>
+      loadResource(authFetch, '/api/profile/me', {
+        signal,
+        fallback: "Couldn't load your profile",
+        onData: (data) => setProfile(data.profile),
+        onError: setProfileError,
+        onSettled: () => setProfileLoading(false),
+      }),
+    [authFetch],
+  );
 
   useEffect(() => {
     const controller = new AbortController();
-    // fetchProfile only sets state after an await, but the lint rule can't see that.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchProfile(controller.signal);
     return () => controller.abort();
   }, [fetchProfile]);
@@ -79,30 +64,21 @@ function Dashboard() {
   const [myListingsLoading, setMyListingsLoading] = useState(true);
   const [myListingsError, setMyListingsError] = useState(null);
 
-  const fetchMyListings = useCallback(async (signal) => {
-    try {
-      const res = await authFetch(`${API_URL}/api/listings/mine`, { signal });
-      const data = await res.json();
-      if (signal?.aborted) return;
-      if (!res.ok) {
-        setMyListingsError(data.message || "Couldn't load your listings");
-        return;
-      }
-      setMyListings(data.listings || []);
-    } catch (err) {
-      if (signal?.aborted) return;
-      console.error(err);
-      setMyListingsError("Couldn't reach the server. Please try again.");
-    } finally {
-      if (!signal?.aborted) setMyListingsLoading(false);
-    }
-  }, [authFetch]);
+  const fetchMyListings = useCallback(
+    (signal) =>
+      loadResource(authFetch, '/api/listings/mine', {
+        signal,
+        fallback: "Couldn't load your listings",
+        onData: (data) => setMyListings(data.listings || []),
+        onError: setMyListingsError,
+        onSettled: () => setMyListingsLoading(false),
+      }),
+    [authFetch],
+  );
 
   useEffect(() => {
     if (!profile || profile.role === 'operator') return undefined;
     const controller = new AbortController();
-    // fetchMyListings only sets state after an await, but the lint rule can't see that.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchMyListings(controller.signal);
     return () => controller.abort();
   }, [profile, fetchMyListings]);
@@ -114,18 +90,11 @@ function Dashboard() {
   };
 
   const saveListing = async (method, path, payload) => {
-    let res;
-    try {
-      res = await authFetch(`${API_URL}/api/listings${path}`, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-    } catch (err) {
-      console.error(err);
-      throw new Error("Couldn't reach the server. Please try again.", { cause: err });
-    }
-    const data = await res.json().catch(() => ({}));
+    const { res, data } = await sendRequest(authFetch, `/api/listings${path}`, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
     if (!res.ok) {
       const error = new Error(data.message || "Couldn't save the listing");
       error.fieldErrors = data.errors;
@@ -135,14 +104,7 @@ function Dashboard() {
   };
 
   const photoRequest = async (id, options) => {
-    let res;
-    try {
-      res = await authFetch(`${API_URL}/api/listings/${id}/photo`, options);
-    } catch (err) {
-      console.error(err);
-      throw new Error("Couldn't reach the server. Please try again.", { cause: err });
-    }
-    const data = await res.json().catch(() => ({}));
+    const { res, data } = await sendRequest(authFetch, `/api/listings/${id}/photo`, options);
     if (!res.ok) throw new Error(data.message || "Couldn't update the photo");
     return data.listing;
   };
@@ -185,30 +147,21 @@ function Dashboard() {
   const [myRequestsError, setMyRequestsError] = useState(null);
   const [requestingListing, setRequestingListing] = useState(null);
 
-  const fetchMyRequests = useCallback(async (signal) => {
-    try {
-      const res = await authFetch(`${API_URL}/api/requests`, { signal });
-      const data = await res.json();
-      if (signal?.aborted) return;
-      if (!res.ok) {
-        setMyRequestsError(data.message || "Couldn't load your requests");
-        return;
-      }
-      setMyRequests(data.requests || []);
-    } catch (err) {
-      if (signal?.aborted) return;
-      console.error(err);
-      setMyRequestsError("Couldn't reach the server. Please try again.");
-    } finally {
-      if (!signal?.aborted) setMyRequestsLoading(false);
-    }
-  }, [authFetch]);
+  const fetchMyRequests = useCallback(
+    (signal) =>
+      loadResource(authFetch, '/api/requests', {
+        signal,
+        fallback: "Couldn't load your requests",
+        onData: (data) => setMyRequests(data.requests || []),
+        onError: setMyRequestsError,
+        onSettled: () => setMyRequestsLoading(false),
+      }),
+    [authFetch],
+  );
 
   useEffect(() => {
     if (!profile) return undefined;
     const controller = new AbortController();
-    // fetchMyRequests only sets state after an await, but the lint rule can't see that.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchMyRequests(controller.signal);
     return () => controller.abort();
   }, [profile, fetchMyRequests]);
@@ -220,18 +173,11 @@ function Dashboard() {
   };
 
   const handleSubmitRequest = async ({ message }) => {
-    let res;
-    try {
-      res = await authFetch(`${API_URL}/api/requests`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ listing_id: requestingListing.id, message }),
-      });
-    } catch (err) {
-      console.error(err);
-      throw new Error("Couldn't reach the server. Please try again.", { cause: err });
-    }
-    const data = await res.json().catch(() => ({}));
+    const { res, data } = await sendRequest(authFetch, '/api/requests', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ listing_id: requestingListing.id, message }),
+    });
     // 409 means a request already exists, so the card should read as sent either way.
     if (!res.ok && res.status !== 409) {
       const error = new Error(data.message || "Couldn't send your request");
@@ -243,18 +189,11 @@ function Dashboard() {
   };
 
   const handleRespondToRequest = async (id, status) => {
-    let res;
-    try {
-      res = await authFetch(`${API_URL}/api/requests/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
-      });
-    } catch (err) {
-      console.error(err);
-      throw new Error("Couldn't reach the server. Please try again.", { cause: err });
-    }
-    const data = await res.json().catch(() => ({}));
+    const { res, data } = await sendRequest(authFetch, `/api/requests/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status }),
+    });
     // Refetch even on failure: a 409 means the row on screen is stale.
     await Promise.all([fetchMyRequests(), status === 'accepted' ? fetchMyListings() : null]);
     if (!res.ok) throw new Error(data.message || "Couldn't update the request");

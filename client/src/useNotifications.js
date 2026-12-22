@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { hasNewUnread, markAllReadLocal, markReadLocal } from './notificationFormat.js';
+import { API_URL } from './api.js';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 const POLL_INTERVAL_MS = 30000;
 
 export function useNotifications(authFetch, { onNewUnread } = {}) {

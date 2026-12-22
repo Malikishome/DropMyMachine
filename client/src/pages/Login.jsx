@@ -2,8 +2,8 @@ import { useState } from 'react';
 import {    Link ,    useNavigate   } from 'react-router-dom';
 import FloatingInput from '../FloatingInput';
 import { useAuth } from '../context/useAuth.js';
+import { API_URL } from '../api.js';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 function Login() {
 
