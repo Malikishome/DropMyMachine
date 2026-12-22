@@ -1,4 +1,4 @@
-import React, {    useState    } from 'react';
+import { useState } from 'react';
 import {    Link ,    useNavigate   } from 'react-router-dom';
 import FloatingInput from '../FloatingInput';
 import { useAuth } from '../context/useAuth.js';
@@ -58,14 +58,6 @@ function Login() {
 
     const handlePasswordChange = (e) => {
         setPassword(e.target.value);
-    };
-
-    const handleRegisterRedirect = () => {
-        navigate('/register');
-    };
-
-    const handleForgotPasswordRedirect = () => {
-        navigate('/forgot-password');
     };
 
     const handleGoogleLogin = () => {

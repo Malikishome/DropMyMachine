@@ -7,7 +7,7 @@ const REDIRECT_SECONDS = 3;
 function ForgotPassword() {
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
-  const [error, setError] = useState(false)
+  const [error] = useState(false)
   const [secondsLeft, setSecondsLeft] = useState(REDIRECT_SECONDS)
   const navigate = useNavigate()
 

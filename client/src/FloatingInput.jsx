@@ -1,4 +1,3 @@
-import React from "react";
 
 function FloatingInput({ label, type = "text", name, value, onChange, dark = false }) {
     return (
