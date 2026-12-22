@@ -181,7 +181,7 @@ function HostDashboard({
                         <button
                           type="button"
                           onClick={() => setEditingListing(listing)}
-                          className="text-xs text-accent hover:text-accent-hover focus:outline-none focus:ring-2 focus:ring-accent rounded-control mr-3"
+                          className="text-xs text-accent hover:text-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-control mr-3 cursor-pointer"
                         >
                           Edit
                         </button>
@@ -190,7 +190,7 @@ function HostDashboard({
                             type="button"
                             onClick={() => togglePause(listing)}
                             disabled={togglingId === listing.id}
-                            className="text-xs text-accent hover:text-accent-hover focus:outline-none focus:ring-2 focus:ring-accent rounded-control disabled:opacity-55"
+                            className="text-xs text-accent hover:text-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-control cursor-pointer disabled:cursor-not-allowed disabled:opacity-55"
                           >
                             {isPaused ? 'Resume' : 'Pause'}
                           </button>
