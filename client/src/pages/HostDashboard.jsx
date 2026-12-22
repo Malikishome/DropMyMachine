@@ -208,8 +208,12 @@ function HostDashboard({
       {showCreateForm && (
         <ListingFormModal
           onClose={() => setShowCreateForm(false)}
-          onSubmit={async (payload) => {
-            await onCreateListing(payload);
+          onSubmit={async (payload, photoChange, { savedListing, onPhotoStep }) => {
+            if (savedListing) {
+              await onUpdateListing(savedListing.id, payload, photoChange, onPhotoStep);
+            } else {
+              await onCreateListing(payload, photoChange, onPhotoStep);
+            }
             setShowCreateForm(false);
           }}
         />
@@ -219,8 +223,8 @@ function HostDashboard({
         <ListingFormModal
           listing={editingListing}
           onClose={() => setEditingListing(null)}
-          onSubmit={async (payload) => {
-            await onUpdateListing(editingListing.id, payload);
+          onSubmit={async (payload, photoChange, { onPhotoStep }) => {
+            await onUpdateListing(editingListing.id, payload, photoChange, onPhotoStep);
             setEditingListing(null);
           }}
         />

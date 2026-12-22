@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import PhotoField from './PhotoField.jsx';
 import { FOOT_TRAFFIC_OPTIONS, LOCATION_TYPES, MACHINE_TYPES } from '../listingOptions.js';
 import {
   EMPTY_LISTING_FORM,
@@ -44,14 +45,19 @@ function SelectField({ id, value, onChange, options, placeholder, autoFocus }) {
   );
 }
 
-// onSubmit(payload) should throw on failure; an error with `fieldErrors`
-// (the API's 400 `errors` object) is shown next to the matching inputs.
+// onSubmit(payload, photoChange, { savedListing, onPhotoStep }) should throw on failure;
+// an error with `fieldErrors` (the API's 400 `errors` object) is shown next to the
+// matching inputs. An error with `savedListing` means the listing saved but the photo
+// step failed, so the modal turns into an edit of that listing instead of a second create.
 function ListingFormModal({ listing, onSubmit, onClose }) {
-  const isEdit = Boolean(listing);
+  const [savedListing, setSavedListing] = useState(null);
+  const isEdit = Boolean(listing || savedListing);
   const [form, setForm] = useState(listing ? listingToForm(listing) : EMPTY_LISTING_FORM);
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [photoChange, setPhotoChange] = useState(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   useEffect(() => {
     if (saving) return undefined;
@@ -75,8 +81,13 @@ function ListingFormModal({ listing, onSubmit, onClose }) {
 
     setSaving(true);
     try {
-      await onSubmit(payload);
+      await onSubmit(payload, photoChange, {
+        savedListing,
+        onPhotoStep: () => setUploadingPhoto(true),
+      });
     } catch (err) {
+      setUploadingPhoto(false);
+      if (err.savedListing) setSavedListing(err.savedListing);
       setErrors(err.fieldErrors || {});
       setServerError(err.message || "Couldn't save the listing. Please try again.");
       setSaving(false);
@@ -171,6 +182,12 @@ function ListingFormModal({ listing, onSubmit, onClose }) {
               placeholder="Choose..."
             />
           </Field>
+
+          <PhotoField
+            existingUrl={listing?.photo_url || null}
+            onChange={setPhotoChange}
+            disabled={saving}
+          />
         </div>
 
         {serverError && (
@@ -196,7 +213,7 @@ function ListingFormModal({ listing, onSubmit, onClose }) {
             disabled={saving}
             className="rounded-control bg-accent px-4 py-2 text-sm font-semibold text-accent-ink hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-55"
           >
-            {saving ? 'Saving...' : isEdit ? 'Save changes' : 'Create listing'}
+            {uploadingPhoto ? 'Uploading photo...' : saving ? 'Saving...' : isEdit ? 'Save changes' : 'Create listing'}
           </button>
         </div>
       </form>

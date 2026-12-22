@@ -131,11 +131,54 @@ function Dashboard() {
       error.fieldErrors = data.errors;
       throw error;
     }
+    return data.listing;
+  };
+
+  const photoRequest = async (id, options) => {
+    let res;
+    try {
+      res = await authFetch(`${API_URL}/api/listings/${id}/photo`, options);
+    } catch (err) {
+      console.error(err);
+      throw new Error("Couldn't reach the server. Please try again.", { cause: err });
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || "Couldn't update the photo");
+    return data.listing;
+  };
+
+  const uploadListingPhoto = (id, file) => {
+    const body = new FormData();
+    body.append('photo', file);
+    return photoRequest(id, { method: 'POST', body });
+  };
+
+  const removeListingPhoto = (id) => photoRequest(id, { method: 'DELETE' });
+
+  const saveListingWithPhoto = async (method, path, payload, photoChange, onPhotoStep) => {
+    const listing = await saveListing(method, path, payload);
+    if (photoChange) {
+      onPhotoStep?.();
+      try {
+        await (photoChange.file
+          ? uploadListingPhoto(listing.id, photoChange.file)
+          : removeListingPhoto(listing.id));
+      } catch (err) {
+        await fetchMyListings();
+        const partial = new Error(`Listing saved, but the photo failed: ${err.message}`, {
+          cause: err,
+        });
+        partial.savedListing = listing;
+        throw partial;
+      }
+    }
     await fetchMyListings();
   };
 
-  const handleCreateListing = (payload) => saveListing('POST', '', payload);
-  const handleUpdateListing = (id, payload) => saveListing('PUT', `/${id}`, payload);
+  const handleCreateListing = (payload, photoChange, onPhotoStep) =>
+    saveListingWithPhoto('POST', '', payload, photoChange, onPhotoStep);
+  const handleUpdateListing = (id, payload, photoChange, onPhotoStep) =>
+    saveListingWithPhoto('PUT', `/${id}`, payload, photoChange, onPhotoStep);
 
   const [myRequests, setMyRequests] = useState(null);
   const [myRequestsLoading, setMyRequestsLoading] = useState(true);
