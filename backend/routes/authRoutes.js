@@ -1,6 +1,5 @@
 const express = require('express');
 const router = express.Router();
-const supabase = require('../config/db');
 const createAuthClient = require('../config/authClient');
 const { isAuthRejection, AUTH_UNAVAILABLE_MESSAGE } = require('../utils/authErrors');
 
@@ -43,24 +42,15 @@ router.post('/signup', async (req, res) => {
   }
 
   try {
+    // The profiles row is created by the on_auth_user_created trigger (migration 009)
     const { data, error } = await createAuthClient().auth.signUp({
       email,
       password,
-    })
+      options: { data: { role, full_name } },
+    });
 
     if (error) {
       return res.status(400).json({ message: error.message });
-    }
-
-    // This will save roles and the full names to the profiles table
-    const  { error: profileError } = await supabase.from('profiles').insert({
-      id: data.user.id,
-      role,
-      full_name,
-    });
-
-    if (profileError) {
-      return res.status(400).json({ message: profileError.message });
     }
 
     res.json({ user: data.user, session: data.session });
